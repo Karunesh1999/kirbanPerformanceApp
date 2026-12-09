@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+:root {
+  --background: #F8F8F8;
+}
+
+@theme {
+  --color-brand: #C9232D;
+  --color-brand-dark: #A91C25;
+  --color-surface: #F8F8F8;
+  --color-card: #FFFFFF;
+  --color-ink: #202124;
+  --color-muted: #707070;
+  --color-line: #E7E7E7;
+  --color-success: #27834A;
+  --color-warning: #E4A52C;
+
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F8F8F8;
+    color: #202124;
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+}
+
+/* Hide scrollbars cleanly for horizontal carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Safe area helpers for mobile bottom nav & sticky bars */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
