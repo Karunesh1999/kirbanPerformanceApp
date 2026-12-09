@@ -5,11 +5,11 @@ import {
   Phone,
   ShieldCheck,
   Truck,
-  Sparkles,
 } from 'lucide-react';
 import { MainLayout } from '../../components/layout/MainLayout';
 import { SearchBar } from '../../components/common/SearchBar';
 import { SectionHeader } from '../../components/common/SectionHeader';
+import { WhyChooseUs } from '../../components/common/WhyChooseUs';
 import { ProductCard } from '../../components/product/ProductCard';
 import { CategoryCard } from '../../components/category/CategoryCard';
 import { CATEGORIES } from '../../data/categories';
@@ -284,8 +284,10 @@ export const HomePage: React.FC = () => {
           </Link>
         </section>
 
+        <WhyChooseUs />
+
         <div className="flex items-center justify-center gap-1.5 pb-2 text-[11px] text-[#707070]">
-          <Sparkles className="h-3.5 w-3.5 text-[#C9232D]" />
+          
           <span>Official catalog data from kirbanperformance.com</span>
         </div>
       </div>

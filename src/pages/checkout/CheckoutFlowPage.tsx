@@ -440,7 +440,7 @@ export const CheckoutPage: React.FC = () => {
                   Back
                 </SecondaryButton>
                 <PrimaryButton type="submit" loading={submitting}>
-                  Save Demo Order
+                  Place Order
                 </PrimaryButton>
               </div>
             </div>
