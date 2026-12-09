@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { SlidersHorizontal, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { LayoutGrid, List, SlidersHorizontal, X } from 'lucide-react';
 import { MainLayout } from '../../components/layout/MainLayout';
 import { SearchBar } from '../../components/common/SearchBar';
 import {
@@ -9,8 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../components/ui/select';
-import { ProductCard } from '../../components/product/ProductCard';
-import { VehicleSelector } from '../../components/vehicle/VehicleSelector';
+import { ProductGrid } from '../../components/product/ProductGrid';
 import { CATEGORIES } from '../../data/categories';
 import { VEHICLE_MAKES } from '../../data/vehicles';
 import { PRODUCTS } from '../../data/products';
@@ -19,12 +19,20 @@ import type { VehicleMakeId } from '../../types';
 type SortOption = 'featured' | 'newest' | 'price_asc' | 'price_desc';
 
 export const ShopPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const makeParam = searchParams.get('make') as VehicleMakeId | null;
+
   const [showFilters, setShowFilters] = useState(false);
   const [query, setQuery] = useState('');
-  const [selectedMake, setSelectedMake] = useState<'all' | VehicleMakeId>('all');
+  const [selectedMake, setSelectedMake] = useState<'all' | VehicleMakeId>(makeParam ?? 'all');
+
+  useEffect(() => {
+    setSelectedMake(makeParam ?? 'all');
+  }, [makeParam]);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [onlyNew, setOnlyNew] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>('featured');
+  const [layout, setLayout] = useState<'grid' | 'list'>('grid');
 
   const hasActiveFilterOptions =
     selectedMake !== 'all' ||
@@ -113,8 +121,6 @@ export const ShopPage: React.FC = () => {
           </button>
         </div>
 
-        <VehicleSelector />
-
         {/* Filters (toggled by filter icon) */}
         {showFilters && (
           <div className="space-y-2.5 rounded-2xl border border-[#E7E7E7] bg-white p-3">
@@ -196,31 +202,56 @@ export const ShopPage: React.FC = () => {
 
         {/* Results Header */}
         <div className="flex items-center justify-between px-0.5">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#555555]">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[#C9232D]" />
-            <span>
-              {filteredProducts.length} {filteredProducts.length === 1 ? 'part' : 'parts'} found
-            </span>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#555555]">
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#C9232D]" />
+              <span>
+                {filteredProducts.length} {filteredProducts.length === 1 ? 'part' : 'parts'} found
+              </span>
+            </div>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="flex items-center gap-1 text-xs font-semibold text-[#C9232D] hover:underline"
+              >
+                <X className="h-3.5 w-3.5" />
+                Clear
+              </button>
+            )}
           </div>
-          {hasActiveFilters && (
+
+          <div className="inline-flex items-center rounded-xl border border-[#E7E7E7] bg-white p-0.5">
             <button
               type="button"
-              onClick={resetFilters}
-              className="flex items-center gap-1 text-xs font-semibold text-[#C9232D] hover:underline"
+              onClick={() => setLayout('grid')}
+              aria-label="Grid view"
+              className={`rounded-lg p-1.5 transition-colors ${
+                layout === 'grid'
+                  ? 'bg-[#C9232D] text-white'
+                  : 'text-[#707070] hover:text-[#202124]'
+              }`}
             >
-              <X className="h-3.5 w-3.5" />
-              Clear filters
+              <LayoutGrid className="h-4 w-4" />
             </button>
-          )}
+            <button
+              type="button"
+              onClick={() => setLayout('list')}
+              aria-label="List view"
+              className={`rounded-lg p-1.5 transition-colors ${
+                layout === 'list'
+                  ? 'bg-[#C9232D] text-white'
+                  : 'text-[#707070] hover:text-[#202124]'
+              }`}
+            >
+              <List className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
-        {/* Product Grid */}
+        {/* Product Grid / List */}
         {filteredProducts.length > 0 ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {filteredProducts.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
+          <ProductGrid products={filteredProducts} layout={layout} />
         ) : (
           <div className="flex flex-col items-center justify-center rounded-2xl border border-[#E7E7E7] bg-white px-4 py-10 text-center">
             <p className="text-sm font-bold text-[#202124]">No matching parts found</p>
