@@ -132,6 +132,7 @@ export const ProductListingPage: React.FC = () => {
         onClose={() => setFilterOpen(false)}
         filters={filters}
         onApply={setFilters}
+        hideMakeFilter={Boolean(make)}
         onReset={() =>
           setFilters({
             make: make as VehicleMakeId | undefined,

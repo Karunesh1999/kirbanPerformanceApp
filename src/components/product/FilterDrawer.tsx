@@ -16,6 +16,7 @@ interface FilterDrawerProps {
   filters: FilterState;
   onApply: (next: FilterState) => void;
   onReset: () => void;
+  hideMakeFilter?: boolean;
 }
 
 const PRODUCT_TYPES: { value: Product['productType'] | 'all'; label: string }[] = [
@@ -40,6 +41,7 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
   filters,
   onApply,
   onReset,
+  hideMakeFilter = false,
 }) => {
   const [draft, setDraft] = React.useState<FilterState>(filters);
 
@@ -65,7 +67,8 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
         </div>
 
         <div className="mt-4 space-y-5">
-          <div>
+          {!hideMakeFilter && (
+            <div>
             <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#707070]">
               Vehicle Make
             </p>
@@ -97,6 +100,7 @@ export const FilterDrawer: React.FC<FilterDrawerProps> = ({
               ))}
             </div>
           </div>
+          )}
 
           <div>
             <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#707070]">

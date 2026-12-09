@@ -2,6 +2,13 @@ import React, { useMemo, useState } from 'react';
 import { SlidersHorizontal, X } from 'lucide-react';
 import { MainLayout } from '../../components/layout/MainLayout';
 import { SearchBar } from '../../components/common/SearchBar';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../../components/ui/select';
 import { ProductCard } from '../../components/product/ProductCard';
 import { VehicleSelector } from '../../components/vehicle/VehicleSelector';
 import { CATEGORIES } from '../../data/categories';
@@ -12,18 +19,20 @@ import type { VehicleMakeId } from '../../types';
 type SortOption = 'featured' | 'newest' | 'price_asc' | 'price_desc';
 
 export const ShopPage: React.FC = () => {
+  const [showFilters, setShowFilters] = useState(false);
   const [query, setQuery] = useState('');
   const [selectedMake, setSelectedMake] = useState<'all' | VehicleMakeId>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [onlyNew, setOnlyNew] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>('featured');
 
-  const hasActiveFilters =
-    query.trim() !== '' ||
+  const hasActiveFilterOptions =
     selectedMake !== 'all' ||
     selectedCategory !== 'all' ||
     onlyNew ||
     sortBy !== 'featured';
+
+  const hasActiveFilters = query.trim() !== '' || hasActiveFilterOptions;
 
   const resetFilters = () => {
     setQuery('');
@@ -78,16 +87,37 @@ export const ShopPage: React.FC = () => {
   return (
     <MainLayout title="Shop Parts">
       <div className="space-y-4 px-3.5 pt-3 pb-6">
-        <SearchBar
-          value={query}
-          onChange={setQuery}
-          placeholder="Search by keyword, part #, or vehicle..."
-        />
+        <div className="flex items-center gap-2">
+          <div className="flex-1">
+            <SearchBar
+              value={query}
+              onChange={setQuery}
+              placeholder="Search by keyword, part #, or vehicle..."
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowFilters((prev) => !prev)}
+            aria-label="Toggle filters"
+            aria-expanded={showFilters}
+            className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors ${
+              showFilters || hasActiveFilterOptions
+                ? 'border-[#C9232D] bg-[#C9232D]/10 text-[#C9232D]'
+                : 'border-[#E7E7E7] bg-white text-[#444444] hover:border-[#C9232D]/40'
+            }`}
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+            {hasActiveFilterOptions && (
+              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#C9232D]" />
+            )}
+          </button>
+        </div>
 
         <VehicleSelector />
 
-        {/* Filters */}
-        <div className="space-y-2.5 rounded-2xl border border-[#E7E7E7] bg-white p-3">
+        {/* Filters (toggled by filter icon) */}
+        {showFilters && (
+          <div className="space-y-2.5 rounded-2xl border border-[#E7E7E7] bg-white p-3">
           {/* Make Pills */}
           <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
             <button
@@ -119,20 +149,20 @@ export const ShopPage: React.FC = () => {
 
           {/* Category Select + Quick Filters */}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="relative flex-1 min-w-[160px]">
-              <select
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                aria-label="Filter by category"
-                className="h-9 w-full rounded-xl border border-[#E7E7E7] bg-[#FAFAFA] px-3 text-xs font-medium text-[#202124] focus:border-[#C9232D] focus:outline-none"
-              >
-                <option value="all">All Categories</option>
-                {CATEGORIES.map((cat) => (
-                  <option key={cat.id} value={cat.slug}>
-                    {cat.name}
-                  </option>
-                ))}
-              </select>
+            <div className="min-w-[160px] flex-1">
+              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                <SelectTrigger aria-label="Filter by category">
+                  <SelectValue placeholder="All Categories" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Categories</SelectItem>
+                  {CATEGORIES.map((cat) => (
+                    <SelectItem key={cat.id} value={cat.slug}>
+                      {cat.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <button
@@ -147,21 +177,22 @@ export const ShopPage: React.FC = () => {
               New Only
             </button>
 
-            <div className="relative">
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as SortOption)}
-                aria-label="Sort products"
-                className="h-9 rounded-xl border border-[#E7E7E7] bg-[#FAFAFA] px-2.5 text-xs font-medium text-[#202124] focus:border-[#C9232D] focus:outline-none"
-              >
-                <option value="featured">Featured</option>
-                <option value="newest">Newest</option>
-                <option value="price_asc">Price: Low to High</option>
-                <option value="price_desc">Price: High to Low</option>
-              </select>
+            <div className="min-w-[140px]">
+              <Select value={sortBy} onValueChange={(val) => setSortBy(val as SortOption)}>
+                <SelectTrigger aria-label="Sort products">
+                  <SelectValue placeholder="Featured" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="featured">Featured</SelectItem>
+                  <SelectItem value="newest">Newest</SelectItem>
+                  <SelectItem value="price_asc">Price: Low to High</SelectItem>
+                  <SelectItem value="price_desc">Price: High to Low</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
-        </div>
+          </div>
+        )}
 
         {/* Results Header */}
         <div className="flex items-center justify-between px-0.5">

@@ -1,11 +1,9 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Heart, Home, Search, ShoppingBag, User } from 'lucide-react';
-import { useCartStore } from '../../store/useCartStore';
+import { Heart, Home, Search, User } from 'lucide-react';
 import { useWishlistStore } from '../../store/useWishlistStore';
 
 export const BottomNavigation: React.FC = () => {
-  const cartCount = useCartStore((s) => s.getTotalCount());
   const wishlistCount = useWishlistStore((s) => s.items.length);
 
   const navItems = [
@@ -18,22 +16,15 @@ export const BottomNavigation: React.FC = () => {
       badge: wishlistCount > 0 ? wishlistCount : undefined,
       end: false,
     },
-    {
-      to: '/cart',
-      label: 'Cart',
-      icon: ShoppingBag,
-      badge: cartCount > 0 ? cartCount : undefined,
-      end: false,
-    },
     { to: '/account', label: 'Account', icon: User, end: false },
   ];
 
   return (
     <nav
       aria-label="Primary Navigation"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E7E7E7] bg-white/95 backdrop-blur-sm pb-safe"
+      className="pointer-events-none fixed inset-x-0 bottom-3 z-40 px-4 pb-safe"
     >
-      <div className="mx-auto grid h-16 max-w-lg grid-cols-5">
+      <div className="pointer-events-auto mx-auto grid h-14 max-w-[260px] grid-cols-4 items-center rounded-full border border-[#E7E7E7]/80 bg-white/90 px-2 shadow-[0_8px_30px_rgb(0,0,0,0.12)] backdrop-blur-md">
         {navItems.map((item) => {
           const Icon = item.icon;
           return (
@@ -41,19 +32,17 @@ export const BottomNavigation: React.FC = () => {
               key={item.to}
               to={item.to}
               end={item.end}
+              aria-label={item.label}
               className={({ isActive }) =>
-                `relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
+                `relative mx-0.5 flex h-10 items-center justify-center rounded-full transition-all ${
                   isActive
-                    ? 'text-[#C9232D]'
+                    ? 'bg-[#C9232D]/10 text-[#C9232D]'
                     : 'text-[#707070] hover:text-[#202124]'
                 }`
               }
             >
               {({ isActive }) => (
                 <>
-                  {isActive && (
-                    <span className="absolute top-0 h-0.5 w-8 rounded-b-full bg-[#C9232D]" />
-                  )}
                   <div className="relative">
                     <Icon
                       className="h-5 w-5"
@@ -65,9 +54,6 @@ export const BottomNavigation: React.FC = () => {
                       </span>
                     )}
                   </div>
-                  <span className={isActive ? 'font-semibold' : ''}>
-                    {item.label}
-                  </span>
                 </>
               )}
             </NavLink>

@@ -1,12 +1,11 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Heart, Menu, Search, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, Heart, Search, ShoppingBag } from 'lucide-react';
 import { useCartStore } from '../../store/useCartStore';
 
 interface AppHeaderProps {
   title?: string;
   showBack?: boolean;
-  onMenuOpen?: () => void;
   showSearchIcon?: boolean;
   showWishlistIcon?: boolean;
   showCartIcon?: boolean;
@@ -15,7 +14,6 @@ interface AppHeaderProps {
 export const AppHeader: React.FC<AppHeaderProps> = ({
   title,
   showBack = false,
-  onMenuOpen,
   showSearchIcon = true,
   showWishlistIcon = true,
   showCartIcon = true,
@@ -27,7 +25,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     <header className="sticky top-0 z-30 border-b border-[#E7E7E7] bg-white">
       <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-2 px-3">
         <div className="flex min-w-0 items-center gap-2">
-          {showBack ? (
+          {showBack && (
             <button
               type="button"
               onClick={() => navigate(-1)}
@@ -35,15 +33,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#202124] hover:bg-[#F8F8F8]"
             >
               <ArrowLeft className="h-5 w-5" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onMenuOpen}
-              aria-label="Open menu"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#202124] hover:bg-[#F8F8F8]"
-            >
-              <Menu className="h-5 w-5" />
             </button>
           )}
 
