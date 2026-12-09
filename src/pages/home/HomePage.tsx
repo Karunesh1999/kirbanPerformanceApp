@@ -127,7 +127,7 @@ export const HomePage: React.FC = () => {
             title="Shop by Category"
            
             actionLabel="All Categories"
-            actionTo="/shop/categories"
+            actionTo="/shop"
           />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {featuredCategories.map((cat) => (
@@ -201,7 +201,7 @@ export const HomePage: React.FC = () => {
             title="Buick Grand National & T-Type"
             
             actionLabel="Shop Buick"
-            actionTo="/shop/make/buick"
+            actionTo="/shop?make=buick"
           />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {buickParts.slice(0, 4).map((product) => (
@@ -216,7 +216,7 @@ export const HomePage: React.FC = () => {
             title="Accessories & ZDDPlus™"
             
             actionLabel="View More"
-            actionTo="/shop/category/apparel-and-merchandise"
+            actionTo="/shop?category=apparel-and-merchandise"
           />
           <div className="no-scrollbar flex gap-3 overflow-x-auto pb-1">
             {merchAndAdditive.map((product) => (

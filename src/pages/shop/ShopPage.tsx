@@ -21,18 +21,23 @@ type SortOption = 'featured' | 'newest' | 'price_asc' | 'price_desc';
 export const ShopPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const makeParam = searchParams.get('make') as VehicleMakeId | null;
+  const categoryParam = searchParams.get('category');
 
   const [showFilters, setShowFilters] = useState(false);
   const [query, setQuery] = useState('');
   const [selectedMake, setSelectedMake] = useState<'all' | VehicleMakeId>(makeParam ?? 'all');
+  const [selectedCategory, setSelectedCategory] = useState<string>(categoryParam ?? 'all');
+  const [onlyNew, setOnlyNew] = useState(false);
+  const [sortBy, setSortBy] = useState<SortOption>('featured');
+  const [layout, setLayout] = useState<'grid' | 'list'>('grid');
 
   useEffect(() => {
     setSelectedMake(makeParam ?? 'all');
   }, [makeParam]);
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [onlyNew, setOnlyNew] = useState(false);
-  const [sortBy, setSortBy] = useState<SortOption>('featured');
-  const [layout, setLayout] = useState<'grid' | 'list'>('grid');
+
+  useEffect(() => {
+    setSelectedCategory(categoryParam ?? 'all');
+  }, [categoryParam]);
 
   const hasActiveFilterOptions =
     selectedMake !== 'all' ||

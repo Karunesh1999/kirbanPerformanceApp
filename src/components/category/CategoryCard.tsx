@@ -12,7 +12,7 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({
   category,
   variant = 'tile',
 }) => {
-  const target = category.routeOverride ?? `/shop/category/${category.slug}`;
+  const target = category.routeOverride ?? `/shop?category=${category.slug}`;
 
   if (variant === 'compact') {
     return (
