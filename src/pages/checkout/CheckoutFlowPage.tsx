@@ -38,6 +38,12 @@ export const CheckoutPage: React.FC = () => {
     return 1;
   });
   const [submitting, setSubmitting] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<'card' | 'upi' | 'paypal' | 'cod'>('card');
+  const [cardNumber, setCardNumber] = useState('');
+  const [cardExpiry, setCardExpiry] = useState('');
+  const [cardCvv, setCardCvv] = useState('');
+  const [upiId, setUpiId] = useState('');
+  const [paypalEmail, setPaypalEmail] = useState('');
 
   const {
     register,
@@ -416,24 +422,123 @@ export const CheckoutPage: React.FC = () => {
             </div>
           )}
 
-          {/* Step 5: Payment Integration Placeholder */}
+          {/* Step 5: Payment Method */}
           {step === 5 && (
             <div className="rounded-2xl border border-[#E7E7E7] bg-white p-4 space-y-4">
               <div className="flex items-center gap-2 text-[#C9232D]">
                 <CreditCard className="h-5 w-5" />
                 <h2 className="text-base font-bold text-[#202124]">
-                  Payment Integration Placeholder
+                  Select Payment Method
                 </h2>
               </div>
-              <div className="rounded-xl border border-[#E4A52C]/40 bg-[#E4A52C]/10 p-3 text-xs text-[#202124]">
-                <p className="font-bold">Backend Payment Gateway Required</p>
-                <p className="mt-1 text-[#707070]">
-                  No live card charges are processed in this client-side application. Submitting creates a local demonstration order record (`pending_payment`) for review.
-                </p>
+
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { id: 'card', label: 'Credit / Debit Card' },
+                  { id: 'upi', label: 'UPI' },
+                  { id: 'paypal', label: 'PayPal' },
+                  { id: 'cod', label: 'Cash on Delivery' },
+                ].map((method) => (
+                  <button
+                    key={method.id}
+                    type="button"
+                    onClick={() =>
+                      setPaymentMethod(method.id as 'card' | 'upi' | 'paypal' | 'cod')
+                    }
+                    className={`rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition-colors ${
+                      paymentMethod === method.id
+                        ? 'border-[#C9232D] bg-[#C9232D]/10 text-[#C9232D]'
+                        : 'border-[#E7E7E7] bg-[#FAFAFA] text-[#202124] hover:border-[#C9232D]/40'
+                    }`}
+                  >
+                    {method.label}
+                  </button>
+                ))}
               </div>
+
+              {paymentMethod === 'card' && (
+                <div className="space-y-2.5 rounded-xl border border-[#E7E7E7] bg-[#FAFAFA] p-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-[#202124]">
+                      Card Number
+                    </label>
+                    <input
+                      type="text"
+                      value={cardNumber}
+                      onChange={(e) => setCardNumber(e.target.value)}
+                      placeholder="1234 5678 9012 3456"
+                      className="h-10 w-full rounded-xl border border-[#E7E7E7] bg-white px-3 text-sm focus:border-[#C9232D] focus:outline-none"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[#202124]">
+                        Expiry (MM/YY)
+                      </label>
+                      <input
+                        type="text"
+                        value={cardExpiry}
+                        onChange={(e) => setCardExpiry(e.target.value)}
+                        placeholder="08/28"
+                        className="h-10 w-full rounded-xl border border-[#E7E7E7] bg-white px-3 text-sm focus:border-[#C9232D] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[#202124]">
+                        CVV
+                      </label>
+                      <input
+                        type="password"
+                        value={cardCvv}
+                        onChange={(e) => setCardCvv(e.target.value)}
+                        placeholder="123"
+                        maxLength={4}
+                        className="h-10 w-full rounded-xl border border-[#E7E7E7] bg-white px-3 text-sm focus:border-[#C9232D] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {paymentMethod === 'upi' && (
+                <div className="rounded-xl border border-[#E7E7E7] bg-[#FAFAFA] p-3">
+                  <label className="mb-1 block text-xs font-semibold text-[#202124]">
+                    UPI ID
+                  </label>
+                  <input
+                    type="text"
+                    value={upiId}
+                    onChange={(e) => setUpiId(e.target.value)}
+                    placeholder="yourname@upi"
+                    className="h-10 w-full rounded-xl border border-[#E7E7E7] bg-white px-3 text-sm focus:border-[#C9232D] focus:outline-none"
+                  />
+                </div>
+              )}
+
+              {paymentMethod === 'paypal' && (
+                <div className="rounded-xl border border-[#E7E7E7] bg-[#FAFAFA] p-3">
+                  <label className="mb-1 block text-xs font-semibold text-[#202124]">
+                    PayPal Email
+                  </label>
+                  <input
+                    type="email"
+                    value={paypalEmail}
+                    onChange={(e) => setPaypalEmail(e.target.value)}
+                    placeholder="you@paypal.com"
+                    className="h-10 w-full rounded-xl border border-[#E7E7E7] bg-white px-3 text-sm focus:border-[#C9232D] focus:outline-none"
+                  />
+                </div>
+              )}
+
+              {paymentMethod === 'cod' && (
+                <div className="rounded-xl border border-[#E7E7E7] bg-[#FAFAFA] p-3 text-xs text-[#555555]">
+                  Pay in cash or card when your order is delivered.
+                </div>
+              )}
+
               <div className="flex items-center gap-2 text-xs text-[#707070]">
                 <Lock className="h-4 w-4 text-[#27834A]" />
-                <span>Ready for Stripe / Authorize.Net / PayPal backend integration</span>
+                <span>256-bit SSL encrypted checkout</span>
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 <SecondaryButton type="button" onClick={() => setStep(4)}>

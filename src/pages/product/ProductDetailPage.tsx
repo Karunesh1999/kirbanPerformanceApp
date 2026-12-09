@@ -2,13 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
-  CheckCircle2,
   Heart,
-  ShieldCheck,
   ShoppingBag,
-  Truck,
-  Wrench,
-  ExternalLink,
 } from 'lucide-react';
 import { MainLayout } from '../../components/layout/MainLayout';
 import { PriceDisplay } from '../../components/common/PriceDisplay';
@@ -157,10 +152,10 @@ export const ProductDetailPage: React.FC = () => {
                   Part #{product.partNumber}
                 </span>
               )}
-              <span className="inline-flex items-center gap-1 rounded-md bg-[#27834A]/10 px-2 py-0.5 text-xs font-semibold text-[#27834A]">
+              {/* <span className="inline-flex items-center gap-1 rounded-md bg-[#27834A]/10 px-2 py-0.5 text-xs font-semibold text-[#27834A]">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 {product.availabilityText}
-              </span>
+              </span> */}
             </div>
 
             <h1 className="mt-2.5 text-xl font-extrabold leading-snug text-[#202124]">
@@ -191,7 +186,7 @@ export const ProductDetailPage: React.FC = () => {
             <p className="mt-2 text-sm leading-relaxed text-[#707070]">
               {product.description}
             </p>
-            {product.sourceUrl && (
+            {/* {product.sourceUrl && (
               <a
                 href={product.sourceUrl}
                 target="_blank"
@@ -201,7 +196,7 @@ export const ProductDetailPage: React.FC = () => {
                 View on kirbanperformance.com
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
-            )}
+            )} */}
           </div>
 
           {/* 9. Specifications */}
@@ -246,41 +241,6 @@ export const ProductDetailPage: React.FC = () => {
             </div>
           </div>
 
-          {/* 15-17. Shipping, Warranty & Installation */}
-          <div className="rounded-2xl border border-[#E7E7E7] bg-white p-4 space-y-3">
-            <div className="flex items-start gap-2.5">
-              <Truck className="mt-0.5 h-4 w-4 shrink-0 text-[#C9232D]" />
-              <div className="text-xs">
-                <p className="font-bold text-[#202124]">Shipping Information</p>
-                <p className="mt-0.5 text-[#707070]">
-                  {product.shippingNotes ??
-                    'Standard orders ship via USPS. Call 215-766-1611 BEFORE ordering if you require another carrier.'}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-2.5 border-t border-[#E7E7E7] pt-3">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#C9232D]" />
-              <div className="text-xs">
-                <p className="font-bold text-[#202124]">Warranty & Returns</p>
-                <p className="mt-0.5 text-[#707070]">
-                  {product.warrantyNotes ??
-                    'Manufacturer warranty applies where noted. Contact Customer Service for return authorization.'}
-                </p>
-              </div>
-            </div>
-            {product.installationNotes && (
-              <div className="flex items-start gap-2.5 border-t border-[#E7E7E7] pt-3">
-                <Wrench className="mt-0.5 h-4 w-4 shrink-0 text-[#C9232D]" />
-                <div className="text-xs">
-                  <p className="font-bold text-[#202124]">Installation Notes</p>
-                  <p className="mt-0.5 text-[#707070]">
-                    {product.installationNotes}
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-
           {/* 18. Customer Reviews Empty State */}
           <div className="rounded-2xl border border-[#E7E7E7] bg-white p-4">
             <h2 className="text-sm font-bold text-[#202124]">Customer Reviews</h2>
@@ -303,19 +263,19 @@ export const ProductDetailPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Sticky Bottom Purchase Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E7E7E7] bg-white px-4 py-3 pb-safe">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-medium text-[#707070]">
-              {qty} × ${product.price.toFixed(2)}
+      {/* Floating Bottom Purchase Bar */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-3 z-40 px-4 pb-safe">
+        <div className="pointer-events-auto mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-[#E7E7E7]/80 bg-white/95 px-4 py-2.5 shadow-[0_8px_30px_rgb(0,0,0,0.12)] backdrop-blur-md">
+          <div className="shrink-0">
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-[#707070]">
+              Total ({qty} {qty === 1 ? 'item' : 'items'})
             </p>
             <PriceDisplay
               price={Number((product.price * qty).toFixed(2))}
               size="md"
             />
           </div>
-          <PrimaryButton className="flex-1 max-w-xs" onClick={handleAddToCart}>
+          <PrimaryButton className="flex-1 rounded-xl" onClick={handleAddToCart}>
             <ShoppingBag className="h-4 w-4" />
             {addedFeedback ? 'Added to Cart' : 'Add to Cart'}
           </PrimaryButton>

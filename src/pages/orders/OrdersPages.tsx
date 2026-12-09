@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ChevronRight, Package, Truck } from 'lucide-react';
+import { ChevronRight, Download, Package, Truck } from 'lucide-react';
+import { jsPDF } from 'jspdf';
 import { MainLayout } from '../../components/layout/MainLayout';
 import { useAuthStore } from '../../store/useAuthStore';
 import { EmptyState } from '../../components/common/StateViews';
@@ -66,9 +67,77 @@ export const OrderDetailPage: React.FC = () => {
     );
   }
 
+  const handleDownloadPdf = () => {
+    const doc = new jsPDF();
+    let y = 20;
+
+    doc.setFontSize(18);
+    doc.setTextColor(201, 35, 45);
+    doc.text('Kirban Performance Products', 14, y);
+    y += 8;
+
+    doc.setFontSize(11);
+    doc.setTextColor(32, 33, 36);
+    doc.text(`Order Receipt: ${order.orderNumber}`, 14, y);
+    y += 6;
+
+    doc.setFontSize(10);
+    doc.setTextColor(112, 112, 112);
+    doc.text(`Date: ${order.date}`, 14, y);
+    y += 5;
+    doc.text(`Status: ${order.status.replace('_', ' ').toUpperCase()}`, 14, y);
+    y += 5;
+    doc.text(`Shipping: ${order.shippingMethod}`, 14, y);
+    y += 10;
+
+    doc.setFontSize(12);
+    doc.setTextColor(32, 33, 36);
+    doc.text('Items', 14, y);
+    y += 6;
+
+    doc.setFontSize(10);
+    order.items.forEach((item) => {
+      const partLabel = item.partNumber ? ` (#${item.partNumber})` : '';
+      const lineText = `${item.name}${partLabel} x${item.quantity}`;
+      const priceText = `$${(item.price * item.quantity).toFixed(2)}`;
+      doc.setTextColor(32, 33, 36);
+      doc.text(lineText.slice(0, 65), 14, y);
+      doc.text(priceText, 195, y, { align: 'right' });
+      y += 6;
+    });
+
+    y += 4;
+    doc.setDrawColor(231, 231, 231);
+    doc.line(14, y, 195, y);
+    y += 7;
+
+    doc.setFontSize(12);
+    doc.setTextColor(32, 33, 36);
+    doc.text('Total', 14, y);
+    doc.text(`$${order.total.toFixed(2)}`, 195, y, { align: 'right' });
+    y += 12;
+
+    doc.setFontSize(11);
+    doc.text('Shipping Address', 14, y);
+    y += 6;
+    doc.setFontSize(10);
+    doc.setTextColor(112, 112, 112);
+    doc.text(order.shippingAddress.fullName, 14, y);
+    y += 5;
+    doc.text(order.shippingAddress.street, 14, y);
+    y += 5;
+    doc.text(
+      `${order.shippingAddress.city}, ${order.shippingAddress.state} ${order.shippingAddress.zip}`,
+      14,
+      y
+    );
+
+    doc.save(`${order.orderNumber}.pdf`);
+  };
+
   return (
     <MainLayout title={order.orderNumber} showBack>
-      <div className="space-y-4 px-3.5 pt-3">
+      <div className="space-y-4 px-3.5 pt-3 pb-6">
         <div className="rounded-2xl border border-[#E7E7E7] bg-white p-4">
           <div className="flex items-center gap-2 text-[#C9232D]">
             <Truck className="h-4 w-4" />
@@ -123,6 +192,15 @@ export const OrderDetailPage: React.FC = () => {
             {order.shippingAddress.zip}
           </p>
         </div>
+
+        <button
+          type="button"
+          onClick={handleDownloadPdf}
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#C9232D] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#a81c24]"
+        >
+          <Download className="h-4 w-4" />
+          Download Order PDF
+        </button>
       </div>
     </MainLayout>
   );

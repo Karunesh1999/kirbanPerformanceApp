@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
+  ChevronDown,
   ChevronRight,
   Clock,
   Globe,
@@ -199,20 +200,41 @@ export const SupportDetailPage: React.FC<{
 };
 
 export const FaqPage: React.FC = () => {
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+
   return (
     <MainLayout title="FAQ" showBack>
-      <div className="space-y-3 px-3.5 pt-3">
-        {FAQ_ITEMS.map((item) => (
-          <div
-            key={item.q}
-            className="rounded-2xl border border-[#E7E7E7] bg-white p-4"
-          >
-            <h2 className="text-sm font-bold text-[#202124]">{item.q}</h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#707070]">
-              {item.a}
-            </p>
-          </div>
-        ))}
+      <div className="space-y-2.5 px-3.5 pt-3 pb-6">
+        {FAQ_ITEMS.map((item, idx) => {
+          const isOpen = openIndex === idx;
+          return (
+            <div
+              key={item.q}
+              className="rounded-2xl border border-[#E7E7E7] bg-white transition-colors"
+            >
+              <button
+                type="button"
+                onClick={() => setOpenIndex(isOpen ? null : idx)}
+                aria-expanded={isOpen}
+                className="flex w-full items-center justify-between gap-3 p-4 text-left"
+              >
+                <h2 className="text-sm font-bold text-[#202124]">{item.q}</h2>
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 text-[#707070] transition-transform duration-200 ${
+                    isOpen ? 'rotate-180 text-[#C9232D]' : ''
+                  }`}
+                />
+              </button>
+              {isOpen && (
+                <div className="border-t border-[#E7E7E7] px-4 pb-4 pt-2.5">
+                  <p className="text-xs leading-relaxed text-[#707070]">
+                    {item.a}
+                  </p>
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
     </MainLayout>
   );
