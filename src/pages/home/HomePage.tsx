@@ -5,7 +5,6 @@ import {
   Phone,
   ShieldCheck,
   Truck,
-  Award,
   Sparkles,
 } from 'lucide-react';
 import { MainLayout } from '../../components/layout/MainLayout';

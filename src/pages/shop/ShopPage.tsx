@@ -1,105 +1,210 @@
-import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { SlidersHorizontal, X } from 'lucide-react';
 import { MainLayout } from '../../components/layout/MainLayout';
 import { SearchBar } from '../../components/common/SearchBar';
-import { SectionHeader } from '../../components/common/SectionHeader';
-import { CategoryCard } from '../../components/category/CategoryCard';
 import { ProductCard } from '../../components/product/ProductCard';
 import { VehicleSelector } from '../../components/vehicle/VehicleSelector';
 import { CATEGORIES } from '../../data/categories';
 import { VEHICLE_MAKES } from '../../data/vehicles';
 import { PRODUCTS } from '../../data/products';
-import { useSearchStore } from '../../store/useSearchStore';
+import type { VehicleMakeId } from '../../types';
+
+type SortOption = 'featured' | 'newest' | 'price_asc' | 'price_desc';
 
 export const ShopPage: React.FC = () => {
-  const navigate = useNavigate();
-  const recentlyViewedIds = useSearchStore((s) => s.recentlyViewedIds);
+  const [query, setQuery] = useState('');
+  const [selectedMake, setSelectedMake] = useState<'all' | VehicleMakeId>('all');
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [onlyNew, setOnlyNew] = useState(false);
+  const [sortBy, setSortBy] = useState<SortOption>('featured');
 
-  const featuredCats = CATEGORIES.filter((c) => c.featured);
-  const newProducts = PRODUCTS.filter((p) => p.isNewArrival);
-  const recentlyViewed = recentlyViewedIds
-    .map((id) => PRODUCTS.find((p) => p.id === id))
-    .filter((p): p is NonNullable<typeof p> => Boolean(p));
+  const hasActiveFilters =
+    query.trim() !== '' ||
+    selectedMake !== 'all' ||
+    selectedCategory !== 'all' ||
+    onlyNew ||
+    sortBy !== 'featured';
+
+  const resetFilters = () => {
+    setQuery('');
+    setSelectedMake('all');
+    setSelectedCategory('all');
+    setOnlyNew(false);
+    setSortBy('featured');
+  };
+
+  const filteredProducts = useMemo(() => {
+    const q = query.trim().toLowerCase();
+
+    const list = PRODUCTS.filter((p) => {
+      if (selectedMake !== 'all' && !p.makeTags.includes(selectedMake)) {
+        return false;
+      }
+      if (selectedCategory !== 'all' && p.categorySlug !== selectedCategory) {
+        return false;
+      }
+      if (onlyNew && !p.isNewArrival) {
+        return false;
+      }
+      if (q) {
+        const matchesName = p.name.toLowerCase().includes(q);
+        const matchesPart = (p.partNumber ?? '').toLowerCase().includes(q);
+        const matchesCat = p.categoryName.toLowerCase().includes(q);
+        const matchesCompat = p.compatibility.some(
+          (c) =>
+            c.make.toLowerCase().includes(q) ||
+            c.model.toLowerCase().includes(q) ||
+            c.years.toLowerCase().includes(q)
+        );
+        if (!matchesName && !matchesPart && !matchesCat && !matchesCompat) {
+          return false;
+        }
+      }
+      return true;
+    });
+
+    if (sortBy === 'newest') {
+      return [...list].sort((a, b) => Number(Boolean(b.isNewArrival)) - Number(Boolean(a.isNewArrival)));
+    }
+    if (sortBy === 'price_asc') {
+      return [...list].sort((a, b) => a.price - b.price);
+    }
+    if (sortBy === 'price_desc') {
+      return [...list].sort((a, b) => b.price - a.price);
+    }
+    return list;
+  }, [query, selectedMake, selectedCategory, onlyNew, sortBy]);
 
   return (
     <MainLayout title="Shop Parts">
-      <div className="space-y-6 px-3.5 pt-3">
+      <div className="space-y-4 px-3.5 pt-3 pb-6">
         <SearchBar
-          value=""
-          onChange={() => {}}
-          readOnly
-          onClick={() => navigate('/search')}
-          placeholder="Search by keyword or part # (e.g. 6796)..."
+          value={query}
+          onChange={setQuery}
+          placeholder="Search by keyword, part #, or vehicle..."
         />
 
         <VehicleSelector />
 
-        {/* Shop by Make */}
-        <section>
-          <SectionHeader
-            title="Shop by Make"
-            subtitle="Select your classic muscle or collector make"
-          />
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        {/* Filters */}
+        <div className="space-y-2.5 rounded-2xl border border-[#E7E7E7] bg-white p-3">
+          {/* Make Pills */}
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+            <button
+              type="button"
+              onClick={() => setSelectedMake('all')}
+              className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                selectedMake === 'all'
+                  ? 'bg-[#C9232D] text-white'
+                  : 'bg-[#F4F4F4] text-[#444444] hover:bg-[#EAEAEA]'
+              }`}
+            >
+              All Makes
+            </button>
             {VEHICLE_MAKES.map((make) => (
-              <Link
+              <button
                 key={make.id}
-                to={`/shop/make/${make.slug}`}
-                className="flex items-center justify-between rounded-2xl border border-[#E7E7E7] bg-white p-3.5 transition-colors hover:border-[#C9232D]/40"
+                type="button"
+                onClick={() => setSelectedMake(make.slug as VehicleMakeId)}
+                className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  selectedMake === make.slug
+                    ? 'bg-[#C9232D] text-white'
+                    : 'bg-[#F4F4F4] text-[#444444] hover:bg-[#EAEAEA]'
+                }`}
               >
-                <div>
-                  <p className="text-sm font-bold text-[#202124]">{make.name}</p>
-                  <p className="text-[11px] text-[#707070]">
-                    {make.models.length} {make.models.length === 1 ? 'model' : 'models'}
-                  </p>
-                </div>
-                <ChevronRight className="h-4 w-4 text-[#C9232D]" />
-              </Link>
+                {make.name}
+              </button>
             ))}
           </div>
-        </section>
 
-        {/* Featured Categories */}
-        <section>
-          <SectionHeader
-            title="Featured Categories"
-            actionLabel="All 22 Categories"
-            actionTo="/shop/categories"
-          />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {featuredCats.map((cat) => (
-              <CategoryCard key={cat.id} category={cat} />
-            ))}
-          </div>
-        </section>
-
-        {/* Recently Viewed */}
-        {recentlyViewed.length > 0 && (
-          <section>
-            <SectionHeader title="Recently Viewed" />
-            <div className="no-scrollbar flex gap-3 overflow-x-auto pb-1">
-              {recentlyViewed.map((p) => (
-                <div key={p.id} className="w-[165px] shrink-0">
-                  <ProductCard product={p} />
-                </div>
-              ))}
+          {/* Category Select + Quick Filters */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 min-w-[160px]">
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                aria-label="Filter by category"
+                className="h-9 w-full rounded-xl border border-[#E7E7E7] bg-[#FAFAFA] px-3 text-xs font-medium text-[#202124] focus:border-[#C9232D] focus:outline-none"
+              >
+                <option value="all">All Categories</option>
+                {CATEGORIES.map((cat) => (
+                  <option key={cat.id} value={cat.slug}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
             </div>
-          </section>
-        )}
 
-        {/* New Products */}
-        <section>
-          <SectionHeader
-            title="New Products"
-            subtitle="Fresh additions to the Kirban catalog"
-          />
+            <button
+              type="button"
+              onClick={() => setOnlyNew((prev) => !prev)}
+              className={`h-9 shrink-0 rounded-xl border px-3 text-xs font-semibold transition-colors ${
+                onlyNew
+                  ? 'border-[#C9232D] bg-[#C9232D]/10 text-[#C9232D]'
+                  : 'border-[#E7E7E7] bg-[#FAFAFA] text-[#444444] hover:bg-[#F0F0F0]'
+              }`}
+            >
+              New Only
+            </button>
+
+            <div className="relative">
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as SortOption)}
+                aria-label="Sort products"
+                className="h-9 rounded-xl border border-[#E7E7E7] bg-[#FAFAFA] px-2.5 text-xs font-medium text-[#202124] focus:border-[#C9232D] focus:outline-none"
+              >
+                <option value="featured">Featured</option>
+                <option value="newest">Newest</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Results Header */}
+        <div className="flex items-center justify-between px-0.5">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#555555]">
+            <SlidersHorizontal className="h-3.5 w-3.5 text-[#C9232D]" />
+            <span>
+              {filteredProducts.length} {filteredProducts.length === 1 ? 'part' : 'parts'} found
+            </span>
+          </div>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="flex items-center gap-1 text-xs font-semibold text-[#C9232D] hover:underline"
+            >
+              <X className="h-3.5 w-3.5" />
+              Clear filters
+            </button>
+          )}
+        </div>
+
+        {/* Product Grid */}
+        {filteredProducts.length > 0 ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {newProducts.map((p) => (
+            {filteredProducts.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
           </div>
-        </section>
+        ) : (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-[#E7E7E7] bg-white px-4 py-10 text-center">
+            <p className="text-sm font-bold text-[#202124]">No matching parts found</p>
+            <p className="mt-1 text-xs text-[#707070]">
+              Try adjusting your search keyword, make, or category filter.
+            </p>
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="mt-4 rounded-xl bg-[#C9232D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#a81c24]"
+            >
+              Reset All Filters
+            </button>
+          </div>
+        )}
       </div>
     </MainLayout>
   );
