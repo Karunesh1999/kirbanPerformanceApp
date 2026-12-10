@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ExternalLink } from 'lucide-react';
+import { Download } from 'lucide-react';
+import { jsPDF } from 'jspdf';
 import { MainLayout } from '../../components/layout/MainLayout';
 import { ARTICLES } from '../../data/articles';
 import { SearchBar } from '../../components/common/SearchBar';
@@ -101,9 +102,46 @@ export const ArticleDetailPage: React.FC = () => {
     );
   }
 
+  const handleDownloadPdf = () => {
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const maxWidth = pageWidth - 28;
+    let y = 20;
+
+    doc.setFontSize(10);
+    doc.setTextColor(201, 35, 45);
+    doc.text(`KIRBAN INNER CIRCLE • ${article.category.toUpperCase()}`, 14, y);
+    y += 8;
+
+    doc.setFontSize(16);
+    doc.setTextColor(32, 33, 36);
+    const titleLines = doc.splitTextToSize(article.title, maxWidth);
+    doc.text(titleLines, 14, y);
+    y += titleLines.length * 7 + 3;
+
+    doc.setFontSize(10);
+    doc.setTextColor(112, 112, 112);
+    doc.text(`By ${article.author} • ${article.date}`, 14, y);
+    y += 10;
+
+    doc.setFontSize(11);
+    doc.setTextColor(32, 33, 36);
+    article.content.forEach((paragraph) => {
+      const lines = doc.splitTextToSize(paragraph, maxWidth);
+      if (y + lines.length * 6 > 280) {
+        doc.addPage();
+        y = 20;
+      }
+      doc.text(lines, 14, y);
+      y += lines.length * 6 + 4;
+    });
+
+    doc.save(`${article.slug}.pdf`);
+  };
+
   return (
     <MainLayout title="Inner Circle" showBack>
-      <article className="space-y-4 px-3.5 pt-3">
+      <article className="space-y-4 px-3.5 pt-3 pb-6">
         {article.image && (
           <img
             src={article.image}
@@ -127,17 +165,16 @@ export const ArticleDetailPage: React.FC = () => {
               <p key={idx}>{p}</p>
             ))}
           </div>
-          {article.sourceUrl && (
-            <a
-              href={article.sourceUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 pt-2 text-xs font-bold text-[#C9232D] hover:underline"
+          <div className="pt-2">
+            <button
+              type="button"
+              onClick={handleDownloadPdf}
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#C9232D] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#a81c24]"
             >
-              Read original post on kirbanperformance.com
-              <ExternalLink className="h-3.5 w-3.5" />
-            </a>
-          )}
+              <Download className="h-4 w-4" />
+              Download as PDF
+            </button>
+          </div>
         </div>
       </article>
     </MainLayout>

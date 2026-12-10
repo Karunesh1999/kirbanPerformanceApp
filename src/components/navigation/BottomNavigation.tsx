@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Heart, Home, Search, User } from 'lucide-react';
+import { Heart, Home, Store, User } from 'lucide-react';
 import { useWishlistStore } from '../../store/useWishlistStore';
 
 export const BottomNavigation: React.FC = () => {
@@ -8,7 +8,7 @@ export const BottomNavigation: React.FC = () => {
 
   const navItems = [
     { to: '/', label: 'Home', icon: Home, end: true },
-    { to: '/shop', label: 'Shop', icon: Search, end: false },
+    { to: '/shop', label: 'Shop', icon: Store, end: false },
     {
       to: '/wishlist',
       label: 'Wishlist',
@@ -24,7 +24,7 @@ export const BottomNavigation: React.FC = () => {
       aria-label="Primary Navigation"
       className="pointer-events-none fixed inset-x-0 bottom-3 z-40 px-4 pb-safe"
     >
-      <div className="pointer-events-auto mx-auto grid h-14 max-w-[260px] grid-cols-4 items-center rounded-full border border-[#E7E7E7]/80 bg-white/90 px-2 shadow-[0_8px_30px_rgb(0,0,0,0.12)] backdrop-blur-md">
+      <div className="pointer-events-auto mx-auto grid h-14 max-w-[260px] grid-cols-4 items-center rounded-full border border-[#202124]/25 bg-white/90 px-2 shadow-[0_8px_30px_rgb(0,0,0,0.12)] backdrop-blur-md">
         {navItems.map((item) => {
           const Icon = item.icon;
           return (

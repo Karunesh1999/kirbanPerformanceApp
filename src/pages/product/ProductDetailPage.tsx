@@ -172,9 +172,17 @@ export const ProductDetailPage: React.FC = () => {
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-2.5">
-              <SecondaryButton onClick={handleBuyNow}>Buy Now</SecondaryButton>
-              <PrimaryButton onClick={handleAddToCart}>
-                <ShoppingBag className="h-4 w-4" />
+              <SecondaryButton
+                onClick={handleBuyNow}
+                className="whitespace-nowrap text-xs sm:text-sm"
+              >
+                Buy Now
+              </SecondaryButton>
+              <PrimaryButton
+                onClick={handleAddToCart}
+                className="whitespace-nowrap text-xs sm:text-sm"
+              >
+                <ShoppingBag className="h-4 w-4 shrink-0" />
                 {addedFeedback ? 'Added!' : 'Add to Cart'}
               </PrimaryButton>
             </div>
@@ -239,14 +247,6 @@ export const ProductDetailPage: React.FC = () => {
                 </div>
               ))}
             </div>
-          </div>
-
-          {/* 18. Customer Reviews Empty State */}
-          <div className="rounded-2xl border border-[#E7E7E7] bg-white p-4">
-            <h2 className="text-sm font-bold text-[#202124]">Customer Reviews</h2>
-            <p className="mt-1.5 text-xs text-[#707070]">
-              No verified customer reviews are published for this part yet.
-            </p>
           </div>
 
           {/* 19. Related Products */}

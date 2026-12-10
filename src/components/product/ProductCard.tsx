@@ -56,11 +56,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-between">
           <div>
-            {product.partNumber && (
-              <p className="text-[11px] font-medium text-[#707070]">
-                Part #{product.partNumber}
-              </p>
-            )}
             <h3 className="mt-0.5 line-clamp-2 text-sm font-semibold leading-snug text-[#202124]">
               {product.name}
             </h3>
@@ -150,11 +145,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
       <div className="flex flex-1 flex-col justify-between border-t border-[#E7E7E7]/70 p-3">
         <div>
-          {product.partNumber && (
-            <p className="text-[11px] font-medium text-[#707070]">
-              #{product.partNumber}
-            </p>
-          )}
           <h3 className="mt-0.5 line-clamp-2 text-xs font-semibold leading-snug text-[#202124] sm:text-sm">
             {product.name}
           </h3>
