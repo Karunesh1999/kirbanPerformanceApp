@@ -100,6 +100,9 @@ export const ShopPage: React.FC = () => {
   return (
     <MainLayout title="Shop Parts">
       <div className="space-y-4 px-3.5 pt-3 pb-6">
+        <h1 className="text-lg font-extrabold tracking-tight text-[#202124]">
+          Shop Parts
+        </h1>
         <div className="flex items-center gap-2">
           <div className="flex-1">
             <SearchBar

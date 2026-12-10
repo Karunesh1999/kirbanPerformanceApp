@@ -1,21 +1,18 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Heart, Search, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, Search, ShoppingBag } from 'lucide-react';
 import { useCartStore } from '../../store/useCartStore';
 
 interface AppHeaderProps {
   title?: string;
   showBack?: boolean;
   showSearchIcon?: boolean;
-  showWishlistIcon?: boolean;
   showCartIcon?: boolean;
 }
 
 export const AppHeader: React.FC<AppHeaderProps> = ({
-  title,
   showBack = false,
   showSearchIcon = true,
-  showWishlistIcon = true,
   showCartIcon = true,
 }) => {
   const navigate = useNavigate();
@@ -36,19 +33,13 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             </button>
           )}
 
-          {title ? (
-            <h1 className="truncate text-base font-bold tracking-tight text-[#202124]">
-              {title}
-            </h1>
-          ) : (
-            <Link to="/" className="flex items-center gap-2">
-              <img
-                src="/assets/logo/kirban-logo-mobile.png"
-                alt="Kirban Performance"
-                className="h-8 w-auto object-contain"
-              />
-            </Link>
-          )}
+          <Link to="/" className="flex items-center gap-2">
+            <img
+              src="/assets/logo/kirban-logo-mobile.png"
+              alt="Kirban Performance"
+              className="h-8 w-auto object-contain"
+            />
+          </Link>
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
@@ -59,15 +50,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               className="flex h-10 w-10 items-center justify-center rounded-xl text-[#202124] hover:bg-[#F8F8F8]"
             >
               <Search className="h-5 w-5" />
-            </Link>
-          )}
-          {showWishlistIcon && (
-            <Link
-              to="/wishlist"
-              aria-label="Wishlist"
-              className="flex h-10 w-10 items-center justify-center rounded-xl text-[#202124] hover:bg-[#F8F8F8]"
-            >
-              <Heart className="h-5 w-5" />
             </Link>
           )}
           {showCartIcon && (

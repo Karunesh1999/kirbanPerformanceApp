@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   ChevronRight,
   Phone,
@@ -7,7 +7,6 @@ import {
   Truck,
 } from 'lucide-react';
 import { MainLayout } from '../../components/layout/MainLayout';
-import { SearchBar } from '../../components/common/SearchBar';
 import { SectionHeader } from '../../components/common/SectionHeader';
 import { WhyChooseUs } from '../../components/common/WhyChooseUs';
 import { ProductCard } from '../../components/product/ProductCard';
@@ -45,7 +44,6 @@ const HERO_SLIDES = [
 ];
 
 export const HomePage: React.FC = () => {
-  const navigate = useNavigate();
   const [heroIdx, setHeroIdx] = useState(0);
 
   const featuredCategories = CATEGORIES.filter((c) => c.featured).slice(0, 6);
@@ -62,26 +60,14 @@ export const HomePage: React.FC = () => {
   return (
     <MainLayout>
       <div className="space-y-6 px-3.5 pt-3">
-        {/* Quick Search Entry */}
-        <SearchBar
-          value=""
-          onChange={() => {}}
-          readOnly
-          onClick={() => navigate('/search')}
-          placeholder="Search parts, #6796, Grand National, ZDDPlus..."
-        />
-
         {/* 1. Promotional Hero Banner */}
         <section aria-label="Featured Promotions" className="relative overflow-hidden rounded-2xl border border-[#E7E7E7] bg-[#202124]">
           <div className="relative aspect-[16/9] w-full sm:aspect-[21/9]">
             <img
               src={activeSlide.image}
               alt={activeSlide.title}
-              className="h-full w-full object-cover opacity-85"
+              className="h-full w-full object-cover brightness-110 contrast-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 p-4 text-white">
-            </div>
           </div>
           <div className="flex items-center justify-center gap-1.5 bg-[#202124] py-2">
             {HERO_SLIDES.map((s, idx) => (

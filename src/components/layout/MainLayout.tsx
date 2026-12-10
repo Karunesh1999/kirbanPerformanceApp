@@ -20,7 +20,6 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
   hideBottomNav = false,
   hideHeader = false,
   showSearchIcon = true,
-  showWishlistIcon = true,
   showCartIcon = true,
 }) => {
   return (
@@ -30,7 +29,6 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
           title={title}
           showBack={showBack}
           showSearchIcon={showSearchIcon}
-          showWishlistIcon={showWishlistIcon}
           showCartIcon={showCartIcon}
         />
       )}
